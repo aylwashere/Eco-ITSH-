@@ -1,0 +1,1863 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECO-ITSH — Plataforma Ecológica y Comunitaria</title>
+  <style>
+    :root {
+      --bg: #f3f7f4;
+      --surface: #ffffff;
+      --surface-2: #edf4ef;
+      --ink: #132219;
+      --muted: #586b5f;
+      --line: #d5e2d8;
+      --primary: #147a46;
+      --primary-ink: #ffffff;
+      --primary-soft: #dff3e8;
+      --accent: #78b82a;
+      --warn: #b86b00;
+      --warn-soft: #fff2db;
+      --bad: #c4322b;
+      --bad-soft: #fde8e7;
+      --ok: #157a47;
+      --ok-soft: #e1f5ea;
+      --shadow: 0 10px 28px rgba(17, 41, 27, 0.06);
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    body.dark {
+      --bg: #0e1712;
+      --surface: #15221b;
+      --surface-2: #1c2c23;
+      --ink: #ecf5ef;
+      --muted: #9eb3a5;
+      --line: #283c30;
+      --primary: #27a864;
+      --primary-ink: #08130d;
+      --primary-soft: #173526;
+      --accent: #94d63c;
+      --warn: #f0a830;
+      --warn-soft: #362810;
+      --bad: #f0655e;
+      --bad-soft: #381817;
+      --ok: #34c478;
+      --ok-soft: #143323;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      transition: background .2s ease, color .2s ease;
+    }
+
+    /* Layout principal de aplicación con barra lateral y área de trabajo */
+    .app { display: grid; grid-template-columns: 265px 1fr; min-height: 100vh; }
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 6px 8px; }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 16px;
+      box-shadow: 0 6px 16px rgba(20, 122, 70, 0.25);
+      flex: 0 0 auto;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: .2px; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+
+    .nav-section { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 4px 10px; }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; border: 0; background: transparent; color: var(--ink);
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 500; text-align: left; cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+    .nav-btn:hover { background: var(--surface-2); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .nav-badge {
+      margin-left: auto; font-size: 11px; font-weight: 700;
+      background: var(--primary); color: var(--primary-ink);
+      padding: 2px 7px; border-radius: 999px;
+    }
+
+    .sidebar-card {
+      margin-top: auto;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .main-wrap { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .menu-toggle {
+      display: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      width: 38px; height: 38px; border-radius: 10px; font-size: 18px; cursor: pointer;
+    }
+    .page-heading { font-size: 18px; font-weight: 800; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .page-caption { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .chip-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--line);
+      padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    }
+    .icon-btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      height: 38px; padding: 0 12px; border-radius: 10px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 13px; font-weight: 600; position: relative;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+    .notif-dot {
+      position: absolute; top: 6px; right: 7px; width: 8px; height: 8px;
+      border-radius: 50%; background: var(--bad);
+    }
+
+    .content { padding: 22px; max-width: 1360px; width: 100%; margin: 0 auto; }
+
+    /* Tarjetas y cuadrículas responsivas */
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .col-span-2 { grid-column: span 2; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0 0 4px; }
+    .card-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
+
+    .kpi-val { font-size: 28px; font-weight: 800; line-height: 1.1; margin: 6px 0 4px; }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .kpi-delta { font-size: 12px; font-weight: 600; color: var(--ok); }
+
+    /* Sección Hero */
+    .hero {
+      display: grid; grid-template-columns: 1.35fr .95fr; gap: 18px; align-items: center;
+      background: linear-gradient(125deg, var(--primary-soft), var(--surface) 62%);
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .hero h2 { margin: 8px 0; font-size: 24px; line-height: 1.2; }
+    .hero p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .hero-art {
+      border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+      background: var(--surface); min-height: 195px; display: flex; align-items: center; justify-content: center;
+    }
+    .hero-art svg { width: 100%; height: 100%; min-height: 195px; display: block; }
+
+    /* Botones, campos de formulario y badges */
+    .btn {
+      border: 1px solid transparent; border-radius: 10px; padding: 9px 14px;
+      font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 7px; transition: .15s ease;
+    }
+    .btn-primary { background: var(--primary); color: var(--primary-ink); }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-secondary { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
+    .btn-secondary:hover { border-color: var(--primary); }
+    .btn-danger { background: var(--bad-soft); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: var(--ink); }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--line); background: var(--surface-2);
+      color: var(--ink); border-radius: 10px; padding: 9px 11px; font-size: 13.5px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--primary) 45%, transparent); border-color: var(--primary); }
+    textarea { min-height: 82px; resize: vertical; }
+    .field { margin-bottom: 12px; }
+
+    .error-banner {
+      background: var(--bad-soft);
+      color: var(--bad);
+      border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    }
+    .b-ok { background: var(--ok-soft); color: var(--ok); }
+    .b-warn { background: var(--warn-soft); color: var(--warn); }
+    .b-bad { background: var(--bad-soft); color: var(--bad); }
+    .b-info { background: var(--primary-soft); color: var(--primary); }
+
+    /* Tablas y listas */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+
+    .list-item {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--line);
+    }
+    .list-item:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    /* Barras de progreso y chat comunitario */
+    .progress { height: 9px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+    .progress > span { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 999px; }
+
+    .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+    .msg { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .msg.mine { background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 35%, transparent); }
+    .msg-head { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+
+    /* Modal de autenticación institucional */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 18, 12, 0.62);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.32);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Avisos toast y panel de notificaciones */
+    .toast-wrap { position: fixed; right: 18px; bottom: 18px; z-index: 140; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: var(--ink); color: var(--surface); padding: 10px 14px; border-radius: 11px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,0,0,.22);
+    }
+
+    .drawer {
+      position: fixed; right: 18px; top: 64px; width: 340px; max-width: calc(100vw - 36px);
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 14px; z-index: 60; display: none;
+    }
+    .drawer.open { display: block; }
+
+    /* Adaptación a tabletas y móviles */
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0; width: 265px; z-index: 80;
+        transform: translateX(-100%); transition: transform .2s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .col-span-2 { grid-column: span 1; }
+      .hero { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .content { padding: 14px; }
+      .topbar { padding: 10px 14px; }
+      .chip-pill.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Barra lateral de navegación -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">🌿</div>
+        <div>
+          <div class="brand-title">ECO-ITSH</div>
+          <div class="brand-sub">Campus Sustentable · Huetamo</div>
+        </div>
+      </div>
+
+      <div class="nav-section">Principal</div>
+      <nav class="nav" id="navList"></nav>
+
+      <div class="sidebar-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+          <div style="font-size:12px;font-weight:700;" id="sideUserName">Invitado ITSH</div>
+          <button class="btn btn-secondary btn-sm" id="sideAuthBtn" type="button" style="padding:3px 8px;font-size:11px;">Cuenta</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;word-break:break-all;" id="sideUserMeta">
+          Correo institucional requerido para participar
+        </div>
+        <div class="progress"><span id="sideLevelBar" style="width:45%"></span></div>
+      </div>
+    </aside>
+
+    <!-- Contenedor principal -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+          <div style="min-width:0;">
+            <h1 class="page-heading" id="pageTitle">Inicio</h1>
+            <div class="page-caption" id="pageCaption">Resumen ambiental y actividad del campus</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="chip-pill hide-sm" id="topPointsPill">⭐ 0 pts</div>
+          <button class="icon-btn" id="topAccountBtn" title="Acceso / Cuenta institucional">
+            <span>🎓</span>
+            <span id="topAccountLabel">Iniciar sesión</span>
+          </button>
+          <button class="icon-btn" id="notifBtn" title="Notificaciones">
+            <span>🔔</span>
+            <span class="notif-dot" id="notifDot"></span>
+          </button>
+          <button class="icon-btn" id="themeBtn" title="Cambiar tema">
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Panel desplegable de notificaciones -->
+      <div class="drawer" id="notifDrawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>Notificaciones</strong>
+          <button class="btn btn-secondary btn-sm" id="clearNotifBtn">Marcar leídas</button>
+        </div>
+        <div id="notifList" style="max-height:260px;overflow-y:auto;"></div>
+      </div>
+
+      <main class="content" id="appContent"></main>
+    </div>
+  </div>
+
+  <!-- Modal de Registro / Inicio de Sesión Institucional -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
+        <div>
+          <span class="badge b-info" style="margin-bottom:6px;">Acceso Exclusivo ITSH</span>
+          <h2 id="authModalTitle" style="margin:0;font-size:20px;">Comunidad Ecológica ITSH</h2>
+          <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">
+            Solo se aceptan correos institucionales del Instituto Tecnológico Superior de Huetamo (<code>@huetamo.tecnm.mx</code>, <code>@itsh.edu.mx</code> o <code>@itshuetamo.edu.mx</code>).
+          </p>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="closeAuthModalBtn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" id="tabLogin" type="button" role="tab">Iniciar sesión</button>
+        <button class="auth-tab" id="tabRegister" type="button" role="tab">Registrarse</button>
+      </div>
+
+      <div id="authErrorBox" class="error-banner" style="display:none;"></div>
+
+      <!-- Formulario Iniciar Sesión -->
+      <form id="loginAuthForm">
+        <div class="field">
+          <label for="loginEmailInput">Correo institucional ITSH</label>
+          <input id="loginEmailInput" type="email" placeholder="ej. l21010045@huetamo.tecnm.mx" required />
+        </div>
+        <div class="field">
+          <label for="loginNameInput">Nombre completo (opcional al ingresar)</label>
+          <input id="loginNameInput" type="text" placeholder="Ej. Mariana González Pérez" />
+        </div>
+        <div class="field">
+          <label for="loginRoleSelect">Rol en el campus</label>
+          <select id="loginRoleSelect">
+            <option value="Alumno">Alumno</option>
+            <option value="Docente">Docente</option>
+            <option value="Personal administrativo">Personal administrativo</option>
+          </select>
+        </div>
+        <div class="row-actions" style="margin-top:14px;">
+          <button class="btn btn-primary" type="submit">Entrar con correo ITSH</button>
+          <button class="btn btn-secondary" type="button" id="exploreGuestBtn">Explorar sin sesión</button>
+        </div>
+      </form>
+
+      <!-- Formulario Registro -->
+      <form id="registerAuthForm" style="display:none;">
+        <div class="field">
+          <label for="regNameInput">Nombre completo *</label>
+          <input id="regNameInput" type="text" placeholder="Ej. Carlos Eduardo Mendoza" required />
+        </div>
+        <div class="field">
+          <label for="regEmailInput">Correo institucional ITSH *</label>
+          <input id="regEmailInput" type="email" placeholder="ej. c.mendoza@itshuetamo.edu.mx" required />
+        </div>
+        <div class="grid grid-2" style="gap:10px;">
+          <div class="field">
+            <label for="regRoleSelect">Rol *</label>
+            <select id="regRoleSelect">
+              <option value="Alumno">Alumno</option>
+              <option value="Docente">Docente</option>
+              <option value="Personal administrativo">Personal administrativo</option>
+            </select>
+          </div>
+          <!-- Número de control exclusivo para rol Alumno -->
+          <div class="field" id="regControlField">
+            <label for="regControlInput">Número de control *</label>
+            <input id="regControlInput" type="text" placeholder="Ej. 22010112" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="regCareerSelect">Carrera o Adscripción</label>
+          <select id="regCareerSelect">
+            <option value="Ing. en Sistemas Computacionales">Ing. en Sistemas Computacionales</option>
+            <option value="Ing. en Gestión Empresarial">Ing. en Gestión Empresarial</option>
+            <option value="Ing. Industrial">Ing. Industrial</option>
+            <option value="Ing. en Innovación Agrícola Sustentable">Ing. en Innovación Agrícola Sustentable</option>
+            <option value="Contador Público">Contador Público</option>
+            <option value="Subdirección / Área Administrativa">Subdirección / Área Administrativa</option>
+          </select>
+        </div>
+        <div class="row-actions" style="margin-top:14px;">
+          <button class="btn btn-primary" type="submit">Crear cuenta institucional</button>
+          <button class="btn btn-secondary" type="button" id="fillDemoStudentBtn">Autocompletar ejemplo ITSH</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    const STORAGE_KEY = "eco_itsh_super_v3";
+    const ALLOWED_DOMAINS = ["huetamo.tecnm.mx", "itsh.edu.mx", "itshuetamo.edu.mx"];
+
+    // Zonas y partes que conforman el mapa isométrico del campus ITSH
+    const CAMPUS_ZONES_OPTIONS = [
+      "Edificio A",
+      "Edificio B",
+      "Edificio E",
+      "Edificio F",
+      "Edificio G",
+      "Encubadora",
+      "Explanada",
+      "Cafetería",
+      "Cancha",
+      "Cancha de Fútbol",
+      "Entrada"
+    ];
+
+    function normalizeZoneName(zone) {
+      if (!zone) return "Edificio A";
+      const clean = String(zone).trim();
+      if (clean.toLowerCase() === "biblioteca") return "Encubadora";
+      return CAMPUS_ZONES_OPTIONS.includes(clean) ? clean : "Edificio A";
+    }
+
+    const defaultState = {
+      theme: "light",
+      route: "home",
+      authRequiredPrompted: false,
+      user: null,
+      points: 340,
+      co2SavedKg: 48.5,
+      waterSavedL: 1260,
+      recyclingKg: 94.2,
+      notifications: [
+        { id: 1, text: "Nuevo reporte de fuga en Edificio B resuelto (+25 pts).", read: false },
+        { id: 2, text: "Jornada de reforestación en acceso norte este viernes 9:00 AM.", read: false },
+        { id: 3, text: "Calidad del aire del campus en nivel Bueno (34 AQI).", read: true }
+      ],
+      reports: [
+        { id: "REP-101", title: "Fuga en bebedero planta baja", zone: "Edificio B", category: "Agua", status: "Resuelto", date: "Hoy", author: "Valeria Cruz", email: "vcruz@huetamo.tecnm.mx", votes: 14 },
+        { id: "REP-102", title: "Luminaria LED parpadeando en explanada", zone: "Explanada", category: "Energía", status: "En proceso", date: "Ayer", author: "Diego Morales", email: "dmorales@itshuetamo.edu.mx", votes: 9 },
+        { id: "REP-103", title: "Contenedor de PET lleno cerca de cafetería", zone: "Cafetería", category: "Residuos", status: "Pendiente", date: "Hace 2 días", author: "Sofía Herrera", email: "sherrera@huetamo.tecnm.mx", votes: 19 }
+      ],
+      zones: [
+        { id: "z1", name: "Edificio A (Aulas)", x: 24, y: 30, status: "ok", temp: "29.4°C", humidity: "46%", energy: "Óptimo", note: "Aulas ventiladas y sensores activos." },
+        { id: "z2", name: "Edificio B (Laboratorios)", x: 56, y: 26, status: "warn", temp: "31.1°C", humidity: "42%", energy: "Revisar fuga", note: "Bebedero reportado y en seguimiento." },
+        { id: "z3", name: "Cafetería", x: 38, y: 66, status: "bad", temp: "32.0°C", humidity: "39%", energy: "Separación alta", note: "Acopio de PET y envases." },
+        { id: "z4", name: "Encubadora", x: 74, y: 62, status: "ok", temp: "30.2°C", humidity: "41%", energy: "Generando 18.4 kW", note: "Proyectos sustentables e innovación." }
+      ],
+      events: [
+        { id: "ev1", title: "Reforestación Tierra Caliente ITSH", date: "Vie 18 Dic · 09:00", place: "Jardín Botánico Norte", spots: 35, joined: false },
+        { id: "ev2", title: "Reciclatón de Electrónicos y PET", date: "Mié 23 Dic · 10:30", place: "Explanada Principal", spots: 50, joined: true },
+        { id: "ev3", title: "Taller de Huertos y Composta", date: "Lun 11 Ene · 16:00", place: "Parcela Experimental", spots: 25, joined: false }
+      ],
+      messages: [
+        { id: 1, author: "Valeria Cruz (Sistemas)", email: "vcruz@huetamo.tecnm.mx", time: "09:15", text: "¿Alguien llevará botellas PET limpias al punto verde hoy?", mine: false },
+        { id: 2, author: "Diego Morales (Gestión)", email: "dmorales@itshuetamo.edu.mx", time: "09:18", text: "Yo paso a las 11:00 con una bolsa de envases aplastados.", mine: false }
+      ],
+      challenges: [
+        { id: "c1", title: "Termo reutilizable toda la semana", desc: "Evita vasos desechables de lunes a viernes.", reward: 80, progress: 80, done: false },
+        { id: "c2", title: "Separa 3 kg de residuos reciclables", desc: "Deposita PET, cartón o aluminio en contenedores oficiales.", reward: 120, progress: 65, done: false },
+        { id: "c3", title: "Reporta 1 incidencia ambiental válida", desc: "Ayuda a detectar fugas, fallas eléctricas o residuos.", reward: 60, progress: 100, done: true }
+      ]
+    };
+
+    // Carga y normalización segura del estado desde localStorage
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        const cleanReports = Array.isArray(parsed.reports)
+          ? parsed.reports.map(r => ({
+              ...r,
+              zone: normalizeZoneName(r.zone)
+            }))
+          : defaultState.reports;
+        const cleanZones = Array.isArray(parsed.zones)
+          ? parsed.zones.map(z => ({
+              ...z,
+              name: String(z.name || "").replace(/Biblioteca/gi, "Encubadora")
+            }))
+          : defaultState.zones;
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          user: parsed.user || null,
+          notifications: Array.isArray(parsed.notifications) ? parsed.notifications : defaultState.notifications,
+          reports: cleanReports,
+          zones: cleanZones,
+          events: Array.isArray(parsed.events) ? parsed.events : defaultState.events,
+          messages: Array.isArray(parsed.messages) ? parsed.messages : defaultState.messages,
+          challenges: Array.isArray(parsed.challenges) ? parsed.challenges : defaultState.challenges
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toast(msg) {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    function addNotification(text) {
+      state.notifications.unshift({ id: Date.now(), text, read: false });
+      saveState();
+      renderNotifs();
+    }
+
+    // Valida que el correo pertenezca a los dominios institucionales oficiales del ITSH
+    function validateInstitutionalEmail(email) {
+      const clean = String(email || "").trim().toLowerCase();
+      const emailRegex = /^[^\s@]+@([^\s@]+\.[^\s@]+)$/;
+      const match = clean.match(emailRegex);
+      if (!match) {
+        return { valid: false, error: "Ingresa una dirección de correo electrónico válida." };
+      }
+      const domain = match[1];
+      const isAllowed = ALLOWED_DOMAINS.includes(domain);
+      if (!isAllowed) {
+        return {
+          valid: false,
+          error: `Acceso denegado: "${domain}" no es un dominio institucional del ITSH. Solo se permiten correos @huetamo.tecnm.mx, @itsh.edu.mx o @itshuetamo.edu.mx (no se aceptan correos personales como Gmail, Hotmail o Yahoo).`
+        };
+      }
+      return { valid: true, email: clean, domain };
+    }
+
+    function deriveNameFromEmail(email) {
+      const localPart = email.split("@")[0] || "Integrante ITSH";
+      const words = localPart.replace(/[0-9._-]+/g, " ").trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return "Integrante ITSH";
+      return words.map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    }
+
+    function isStudentRole(role) {
+      const normalized = String(role || "").trim().toLowerCase();
+      return normalized === "alumno" || normalized === "estudiante";
+    }
+
+    // Muestra el campo Número de control solo cuando el rol seleccionado corresponde a alumno
+    function syncRegisterControlField() {
+      const roleSelect = document.getElementById("regRoleSelect");
+      const controlField = document.getElementById("regControlField");
+      const controlInput = document.getElementById("regControlInput");
+      if (!roleSelect || !controlField || !controlInput) return;
+
+      const isAlumno = isStudentRole(roleSelect.value);
+      controlField.style.display = isAlumno ? "block" : "none";
+      controlInput.required = isAlumno;
+
+      if (!isAlumno) {
+        controlInput.value = "";
+      }
+    }
+
+    function ensureAuthenticated(actionLabel = "realizar esta acción") {
+      if (state.user && state.user.email) return true;
+      toast(`Inicia sesión con tu correo institucional del ITSH para ${actionLabel}.`);
+      openAuthModal("login", `Se requiere correo institucional del ITSH para ${actionLabel}.`);
+      return false;
+    }
+
+    function syncUserAcrossApp() {
+      if (!state.user) return;
+      const displayLabel = `${state.user.name} (${state.user.role})`;
+      state.messages.forEach(m => {
+        if (m.mine) {
+          m.author = displayLabel;
+          m.email = state.user.email;
+        }
+      });
+    }
+
+    const ROUTES = [
+      { id: "home", label: "Inicio", icon: "🏠", caption: "Resumen ambiental y actividad del campus" },
+      { id: "report", label: "Reportar problema", icon: "🛠️", caption: "Registra y da seguimiento a incidencias ecológicas" },
+      { id: "map", label: "Mapa del campus", icon: "🗺️", caption: "Estado por zonas y puntos verdes del ITSH" },
+      { id: "events", label: "Campañas y eventos", icon: "🌱", caption: "Participa en jornadas sustentables" },
+      { id: "monitor", label: "Monitoreo ambiental", icon: "📡", caption: "Indicadores en tiempo real del campus" },
+      { id: "community", label: "Comunidad / chat", icon: "💬", caption: "Intercambia ideas con la comunidad ITSH" },
+      { id: "challenges", label: "Retos y puntos", icon: "🏆", caption: "Completa metas y suma puntos verdes" },
+      { id: "profile", label: "Mi perfil", icon: "👤", caption: "Tu cuenta institucional ITSH, impacto y preferencias" }
+    ];
+
+    function renderNav() {
+      const nav = document.getElementById("navList");
+      nav.innerHTML = ROUTES.map(r => {
+        const badge = r.id === "report"
+          ? `<span class="nav-badge">${state.reports.filter(x => x.status !== "Resuelto").length}</span>`
+          : r.id === "challenges"
+            ? `<span class="nav-badge">${state.points}</span>`
+            : "";
+        return `<button class="nav-btn ${state.route === r.id ? "active" : ""}" data-route="${r.id}">
+          <span>${r.icon}</span><span>${r.label}</span>${badge}
+        </button>`;
+      }).join("");
+
+      nav.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          navigate(btn.dataset.route);
+          document.getElementById("sidebar").classList.remove("open");
+        });
+      });
+    }
+
+    function renderTopbar() {
+      const current = ROUTES.find(r => r.id === state.route) || ROUTES[0];
+      document.getElementById("pageTitle").textContent = current.label;
+      document.getElementById("pageCaption").textContent = current.caption;
+      document.getElementById("topPointsPill").textContent = `⭐ ${state.points} pts`;
+      document.getElementById("themeIcon").textContent = state.theme === "dark" ? "☀️" : "🌙";
+
+      const sideName = document.getElementById("sideUserName");
+      const sideMeta = document.getElementById("sideUserMeta");
+      const topAccountLabel = document.getElementById("topAccountLabel");
+      const sideAuthBtn = document.getElementById("sideAuthBtn");
+
+      if (state.user) {
+        sideName.textContent = state.user.name;
+        sideMeta.textContent = `${state.user.email} · ${state.user.role}`;
+        topAccountLabel.textContent = state.user.name.split(" ")[0];
+        sideAuthBtn.textContent = "Cuenta";
+      } else {
+        sideName.textContent = "Sin sesión activa";
+        sideMeta.textContent = "Usa tu correo @huetamo.tecnm.mx o @itshuetamo.edu.mx";
+        topAccountLabel.textContent = "Iniciar sesión";
+        sideAuthBtn.textContent = "Entrar";
+      }
+
+      const pct = Math.min(100, Math.round((state.points % 500) / 5));
+      document.getElementById("sideLevelBar").style.width = `${Math.max(12, pct)}%`;
+    }
+
+    function renderNotifs() {
+      const unread = state.notifications.some(n => !n.read);
+      document.getElementById("notifDot").style.display = unread ? "block" : "none";
+      const list = document.getElementById("notifList");
+      if (!state.notifications.length) {
+        list.innerHTML = `<div style="font-size:12.5px;color:var(--muted);padding:8px 0;">Sin notificaciones.</div>`;
+        return;
+      }
+      list.innerHTML = state.notifications.map(n => `
+        <div class="list-item" style="opacity:${n.read ? .65 : 1}">
+          <div style="font-size:12.5px;">${n.text}</div>
+          <span class="badge ${n.read ? "b-info" : "b-warn"}">${n.read ? "Leída" : "Nueva"}</span>
+        </div>
+      `).join("");
+    }
+
+    function statusBadge(status) {
+      if (status === "Resuelto") return `<span class="badge b-ok">● Resuelto</span>`;
+      if (status === "En proceso") return `<span class="badge b-warn">● En proceso</span>`;
+      return `<span class="badge b-bad">● Pendiente</span>`;
+    }
+
+    // Gestión del modal de autenticación institucional
+    let currentAuthTab = "login";
+
+    function setAuthTab(tab) {
+      currentAuthTab = tab;
+      document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+      document.getElementById("tabRegister").classList.toggle("active", tab === "register");
+      document.getElementById("loginAuthForm").style.display = tab === "login" ? "block" : "none";
+      document.getElementById("registerAuthForm").style.display = tab === "register" ? "block" : "none";
+      document.getElementById("authErrorBox").style.display = "none";
+    }
+
+    function showAuthError(message) {
+      const box = document.getElementById("authErrorBox");
+      box.textContent = message;
+      box.style.display = "block";
+    }
+
+    function openAuthModal(tab = "login", customNotice = "") {
+      setAuthTab(tab);
+      syncRegisterControlField();
+      if (state.user && tab === "login") {
+        document.getElementById("loginEmailInput").value = state.user.email || "";
+        document.getElementById("loginNameInput").value = state.user.name || "";
+        const mappedRole = isStudentRole(state.user.role) ? "Alumno" : (state.user.role || "Alumno");
+        document.getElementById("loginRoleSelect").value = mappedRole;
+      }
+      if (customNotice) {
+        showAuthError(customNotice);
+      }
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+      document.getElementById("authErrorBox").style.display = "none";
+    }
+
+    function completeInstitutionalAuth({ name, email, role, controlNumber, career, isRegister }) {
+      const check = validateInstitutionalEmail(email);
+      if (!check.valid) {
+        showAuthError(check.error);
+        return false;
+      }
+
+      const finalName = (name && name.trim()) ? name.trim() : deriveNameFromEmail(check.email);
+      const finalRole = role || "Alumno";
+      const student = isStudentRole(finalRole);
+      const cleanControl = student ? String(controlNumber || "").trim() : "";
+
+      if (isRegister && student && !cleanControl) {
+        showAuthError("Ingresa tu Número de control para registrar una cuenta de Alumno.");
+        return false;
+      }
+
+      const existing = state.user && state.user.email === check.email ? state.user : {};
+
+      state.user = {
+        name: finalName,
+        email: check.email,
+        domain: check.domain,
+        role: finalRole,
+        controlNumber: student ? (cleanControl || existing.controlNumber || "") : "",
+        career: career || existing.career || "Ing. en Sistemas Computacionales",
+        verifiedAt: new Date().toLocaleDateString("es-MX")
+      };
+
+      syncUserAcrossApp();
+      state.authRequiredPrompted = true;
+      saveState();
+      closeAuthModal();
+      renderAll();
+
+      const msg = isRegister
+        ? `Cuenta institucional registrada: ${state.user.name} (${state.user.email})`
+        : `Sesión iniciada con correo institucional: ${state.user.email}`;
+      addNotification(msg);
+      toast(msg);
+      return true;
+    }
+
+    function logoutInstitutionalUser() {
+      if (!state.user) return;
+      const prevEmail = state.user.email;
+      state.user = null;
+      saveState();
+      renderAll();
+      toast(`Sesión cerrada (${prevEmail}).`);
+    }
+
+    // Ilustración SVG ecológica del campus ITSH para la portada
+    function renderCampusHeroSvg() {
+      return `
+        <svg viewBox="0 0 460 220" role="img" aria-label="Ilustración ecológica del Instituto Tecnológico Superior de Huetamo">
+          <defs>
+            <linearGradient id="skyHuetamo" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dff4e7" />
+              <stop offset="65%" stop-color="#f2faef" />
+              <stop offset="100%" stop-color="#d8eedc" />
+            </linearGradient>
+            <linearGradient id="sunGlow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffd15c" />
+              <stop offset="100%" stop-color="#f59e0b" />
+            </linearGradient>
+            <linearGradient id="buildingWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#e5f1e8" />
+            </linearGradient>
+            <linearGradient id="ecoRoof" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#147a46" />
+              <stop offset="100%" stop-color="#78b82a" />
+            </linearGradient>
+          </defs>
+
+          <rect width="460" height="220" fill="url(#skyHuetamo)" />
+          <path d="M0 135 Q95 92 195 132 T460 118 L460 175 L0 175 Z" fill="#b7dec1" opacity="0.75" />
+          <path d="M0 148 Q130 112 260 146 T460 134 L460 180 L0 180 Z" fill="#94cca3" opacity="0.65" />
+
+          <circle cx="386" cy="48" r="34" fill="#fde68a" opacity="0.45" />
+          <circle cx="386" cy="48" r="22" fill="url(#sunGlow)" />
+
+          <g fill="#ffffff" opacity="0.85">
+            <ellipse cx="95" cy="44" rx="26" ry="9" />
+            <ellipse cx="112" cy="40" rx="18" ry="8" />
+            <ellipse cx="265" cy="34" rx="22" ry="7.5" />
+          </g>
+
+          <rect x="0" y="164" width="460" height="56" fill="#238a52" />
+          <path d="M165 220 Q210 184 265 164 L305 164 Q255 188 220 220 Z" fill="#84cc16" opacity="0.45" />
+
+          <g id="itsh-building">
+            <rect x="116" y="162" width="208" height="7" rx="3" fill="#0f5132" opacity="0.35" />
+            <rect x="122" y="74" width="196" height="90" rx="6" fill="url(#buildingWall)" stroke="#147a46" stroke-width="2" />
+            <rect x="118" y="64" width="204" height="12" rx="4" fill="url(#ecoRoof)" />
+            <g transform="translate(142, 46)" stroke="#147a46" stroke-width="1.5">
+              <rect x="0" y="6" width="38" height="12" rx="2" fill="#2563eb" opacity="0.82" />
+              <line x1="13" y1="6" x2="13" y2="18" stroke="#bfdbfe" />
+              <line x1="26" y1="6" x2="26" y2="18" stroke="#bfdbfe" />
+              <line x1="8" y1="18" x2="8" y2="22" />
+              <line x1="30" y1="18" x2="30" y2="22" />
+            </g>
+            <g transform="translate(260, 46)" stroke="#147a46" stroke-width="1.5">
+              <rect x="0" y="6" width="38" height="12" rx="2" fill="#2563eb" opacity="0.82" />
+              <line x1="13" y1="6" x2="13" y2="18" stroke="#bfdbfe" />
+              <line x1="26" y1="6" x2="26" y2="18" stroke="#bfdbfe" />
+              <line x1="8" y1="18" x2="8" y2="22" />
+              <line x1="30" y1="18" x2="30" y2="22" />
+            </g>
+
+            <rect x="172" y="82" width="96" height="22" rx="5" fill="#147a46" />
+            <text x="220" y="97" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800" letter-spacing="1.5">ITSH · ECO</text>
+
+            <g fill="#cce8d6" stroke="#147a46" stroke-width="1.2">
+              <rect x="136" y="112" width="22" height="18" rx="3" />
+              <rect x="166" y="112" width="22" height="18" rx="3" />
+              <rect x="252" y="112" width="22" height="18" rx="3" />
+              <rect x="282" y="112" width="22" height="18" rx="3" />
+            </g>
+
+            <rect x="202" y="122" width="36" height="42" rx="4" fill="#166534" />
+            <rect x="207" y="127" width="11" height="37" rx="2" fill="#bbf7d0" opacity="0.7" />
+            <rect x="222" y="127" width="11" height="37" rx="2" fill="#bbf7d0" opacity="0.7" />
+          </g>
+
+          <g transform="translate(52, 86)">
+            <path d="M18 78 Q14 44 20 14" stroke="#78350f" stroke-width="6" fill="none" stroke-linecap="round" />
+            <path d="M20 16 Q0 6 -16 20 Q2 18 20 16 Z" fill="#15803d" />
+            <path d="M20 16 Q6 -4 -6 -10 Q10 4 20 16 Z" fill="#22c55e" />
+            <path d="M20 16 Q36 -2 50 10 Q34 12 20 16 Z" fill="#16a34a" />
+            <path d="M20 16 Q40 16 52 30 Q34 24 20 16 Z" fill="#65a30d" />
+            <path d="M20 16 Q4 24 -8 36 Q8 28 20 16 Z" fill="#15803d" />
+          </g>
+
+          <g transform="translate(352, 96)">
+            <rect x="16" y="38" width="8" height="32" rx="3" fill="#78350f" />
+            <circle cx="20" cy="28" r="22" fill="#16a34a" />
+            <circle cx="8" cy="33" r="14" fill="#22c55e" />
+            <circle cx="33" cy="33" r="14" fill="#15803d" />
+            <circle cx="20" cy="18" r="14" fill="#84cc16" opacity="0.85" />
+          </g>
+
+          <g fill="#4ade80" stroke="#147a46" stroke-width="1.2">
+            <circle cx="145" cy="162" r="10" />
+            <circle cx="158" cy="164" r="8" />
+            <circle cx="282" cy="163" r="9" />
+            <circle cx="295" cy="161" r="11" />
+          </g>
+
+          <rect x="14" y="184" width="176" height="24" rx="12" fill="#ffffff" opacity="0.92" />
+          <text x="102" y="200" text-anchor="middle" fill="#147a46" font-size="10.5" font-weight="700">
+            Huetamo, Mich. · Campus Verde
+          </text>
+        </svg>
+      `;
+    }
+
+    function renderHome() {
+      const openReports = state.reports.filter(r => r.status !== "Resuelto").length;
+      const userBanner = state.user
+        ? `<span class="badge b-ok">✓ ${state.user.email} · ${state.user.role}</span>`
+        : `<span class="badge b-warn">● Sin sesión institucional · <button type="button" id="inlineOpenAuthBtn" style="border:0;background:none;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0;">Iniciar sesión ITSH</button></span>`;
+
+      return `
+        <section class="hero">
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span class="badge b-info">🌿 Campus Sustentable · ITSH</span>
+              ${userBanner}
+            </div>
+            <h2>Cuida el entorno de tu campus y suma impacto verde</h2>
+            <p>Reporta incidencias, consulta el estado del campus, únete a campañas ecológicas y acumula puntos por acciones sustentables.</p>
+            <div class="row-actions">
+              <button class="btn btn-primary" onclick="navigate('report')">+ Reportar problema</button>
+              <button class="btn btn-secondary" onclick="navigate('map')">Ver mapa del campus</button>
+              <button class="btn btn-secondary" onclick="navigate('challenges')">Mis retos (${state.points} pts)</button>
+            </div>
+          </div>
+          <div class="hero-art">
+            ${renderCampusHeroSvg()}
+          </div>
+        </section>
+
+        <section class="grid grid-4" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="kpi-label">Puntos acumulados</div>
+            <div class="kpi-val">${state.points}</div>
+            <div class="kpi-delta">Nivel Guardián Verde</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">CO₂ evitado</div>
+            <div class="kpi-val">${state.co2SavedKg.toFixed(1)} kg</div>
+            <div class="kpi-delta">+4.2 kg esta semana</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Agua cuidada</div>
+            <div class="kpi-val">${state.waterSavedL} L</div>
+            <div class="kpi-delta">Reportes y bebederos</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Reportes activos</div>
+            <div class="kpi-val">${openReports}</div>
+            <div class="kpi-delta">${state.reports.length} registrados en total</div>
+          </div>
+        </section>
+
+        <section class="grid grid-2">
+          <div class="card">
+            <div class="card-title">Reportes recientes</div>
+            <div class="card-sub">Últimas incidencias registradas en el campus</div>
+            ${state.reports.slice(0, 4).map(r => `
+              <div class="list-item">
+                <div>
+                  <div style="font-weight:700;font-size:13.5px;">${r.title}</div>
+                  <div style="font-size:12px;color:var(--muted);">${normalizeZoneName(r.zone)} · ${r.category} · ${r.date} · ${r.author}</div>
+                </div>
+                ${statusBadge(r.status)}
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="card">
+            <div class="card-title">Próximas campañas</div>
+            <div class="card-sub">Actividades ambientales abiertas a la comunidad</div>
+            ${state.events.map(ev => `
+              <div class="list-item">
+                <div>
+                  <div style="font-weight:700;font-size:13.5px;">${ev.title}</div>
+                  <div style="font-size:12px;color:var(--muted);">${ev.date} · ${ev.place}</div>
+                </div>
+                <span class="badge ${ev.joined ? "b-ok" : "b-info"}">${ev.joined ? "Inscrito" : "Disponible"}</span>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderReport() {
+      const authorDefault = state.user ? state.user.name : "";
+      const zoneOptionsHtml = CAMPUS_ZONES_OPTIONS
+        .map(z => `<option value="${z}">${z}</option>`)
+        .join("");
+
+      return `
+        <section class="grid grid-2">
+          <div class="card">
+            <div class="card-title">Nuevo reporte ecológico</div>
+            <div class="card-sub">Gana +25 puntos al registrar una incidencia válida (requiere correo institucional ITSH)</div>
+            ${!state.user ? `
+              <div class="error-banner" style="background:var(--warn-soft);color:var(--warn);border-color:color-mix(in srgb, var(--warn) 35%, transparent);">
+                Debes iniciar sesión con tu correo institucional del ITSH para enviar reportes.
+                <button type="button" class="btn btn-secondary btn-sm" id="reportNeedAuthBtn" style="margin-left:8px;">Iniciar sesión</button>
+              </div>
+            ` : ""}
+            <form id="reportForm">
+              <div class="field">
+                <label for="repTitle">Título del problema</label>
+                <input id="repTitle" required placeholder="Ej. Fuga en llave de jardín o basura acumulada" />
+              </div>
+              <div class="grid grid-2" style="gap:10px;">
+                <div class="field">
+                  <label for="repZone">Zona del campus</label>
+                  <select id="repZone">
+                    ${zoneOptionsHtml}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="repCat">Categoría</label>
+                  <select id="repCat">
+                    <option>Agua</option>
+                    <option>Residuos</option>
+                    <option>Energía</option>
+                    <option>Flora y fauna</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="repAuthor">Reportado por</label>
+                <input id="repAuthor" value="${authorDefault}" placeholder="Inicia sesión con tu correo ITSH" ${state.user ? "readonly" : ""} />
+              </div>
+              <div class="field">
+                <label for="repDesc">Descripción</label>
+                <textarea id="repDesc" placeholder="Describe ubicación exacta y urgencia..."></textarea>
+              </div>
+              <button class="btn btn-primary" type="submit">Enviar reporte (+25 pts)</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Seguimiento de reportes (${state.reports.length})</div>
+            <div class="card-sub">Vota prioridades o cambia el estado de seguimiento</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Reporte</th>
+                    <th>Estado</th>
+                    <th>Votos</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.reports.map(r => `
+                    <tr>
+                      <td>
+                        <div style="font-weight:700;">${r.title}</div>
+                        <div style="font-size:11.5px;color:var(--muted);">${r.id} · ${normalizeZoneName(r.zone)} · ${r.category} · ${r.author}</div>
+                      </td>
+                      <td>${statusBadge(r.status)}</td>
+                      <td><strong>${r.votes}</strong></td>
+                      <td>
+                        <div class="row-actions">
+                          <button class="btn btn-secondary btn-sm" onclick="voteReport('${r.id}')">▲</button>
+                          <button class="btn btn-secondary btn-sm" onclick="cycleReportStatus('${r.id}')">Estado</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // Mapa isométrico del campus ITSH con bloques, canchas, áreas verdes y andadores separados
+    function renderMap() {
+      return `
+        <section style="display:flex;justify-content:center;align-items:center;min-height:calc(100vh - 130px);">
+          <div style="width:100%;max-width:1120px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);">
+            <svg viewBox="0 0 1200 760" width="100%" height="auto" role="img" aria-label="Mapa isométrico del campus del Tecnológico ITSH con edificios y zonas separadas" style="display:block;border-radius:14px;background:var(--bg);">
+              <defs>
+                <linearGradient id="isoPlatformTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3c8a5a" />
+                  <stop offset="55%" stop-color="#2c6e49" />
+                  <stop offset="100%" stop-color="#215639" />
+                </linearGradient>
+                <linearGradient id="isoPlatformLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#1d4e34" />
+                  <stop offset="100%" stop-color="#143825" />
+                </linearGradient>
+                <linearGradient id="isoPlatformRight" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#276342" />
+                  <stop offset="100%" stop-color="#19422c" />
+                </linearGradient>
+
+                <linearGradient id="roofEsmeralda" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#28965a" />
+                  <stop offset="100%" stop-color="#196f41" />
+                </linearGradient>
+                <linearGradient id="roofSalvia" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#5da979" />
+                  <stop offset="100%" stop-color="#3c7e56" />
+                </linearGradient>
+                <linearGradient id="roofCieloSuave" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#5ba4b5" />
+                  <stop offset="100%" stop-color="#3b7c8d" />
+                </linearGradient>
+                <linearGradient id="wallArenaClara" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#f3efe4" />
+                  <stop offset="100%" stop-color="#dfd7c3" />
+                </linearGradient>
+                <linearGradient id="wallArenaMedia" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#d5ccb6" />
+                  <stop offset="100%" stop-color="#b8ae96" />
+                </linearGradient>
+                <linearGradient id="pistaTierraCalida" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#c98b5b" />
+                  <stop offset="100%" stop-color="#9e6439" />
+                </linearGradient>
+                <linearGradient id="canchaMultiusosTierra" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#d68c45" />
+                  <stop offset="100%" stop-color="#b46b28" />
+                </linearGradient>
+                <linearGradient id="futbolCesped" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3b9c5e" />
+                  <stop offset="100%" stop-color="#257342" />
+                </linearGradient>
+              </defs>
+
+              <polygon points="605,112 1095,368 605,716 115,392" fill="#0d2217" opacity="0.22" />
+
+              <polygon points="108,374 600,688 600,714 108,400" fill="url(#isoPlatformLeft)" />
+              <polygon points="600,688 1092,352 1092,378 600,714" fill="url(#isoPlatformRight)" />
+              <polygon points="600,96 1092,352 600,688 108,374" fill="url(#isoPlatformTop)" stroke="#68b684" stroke-width="2" />
+
+              <g stroke="#78c292" stroke-opacity="0.14" stroke-width="1">
+                <line x1="215" y1="302" x2="705" y2="615" />
+                <line x1="340" y1="220" x2="830" y2="525" />
+                <line x1="470" y1="145" x2="960" y2="438" />
+                <line x1="225" y1="452" x2="715" y2="168" />
+                <line x1="355" y1="536" x2="845" y2="236" />
+                <line x1="485" y1="618" x2="970" y2="302" />
+              </g>
+
+              <!-- Andadores y pasillos de separación -->
+              <g fill="#ebe5d5" stroke="#b9b099" stroke-width="1.5" opacity="0.96">
+                <polygon points="195,332 225,314 585,532 552,554" />
+                <polygon points="345,256 374,238 615,382 586,400" />
+                <polygon points="370,368 398,350 545,440 516,458" />
+                <polygon points="480,492 512,474 662,566 630,586" />
+                <polygon points="635,436 664,418 762,476 734,494" />
+              </g>
+
+              <!-- Áreas verdes intermedias -->
+              <g>
+                <ellipse cx="268" cy="282" rx="22" ry="12" fill="#46a367" stroke="#22633b" stroke-width="1.2" opacity="0.85" />
+                <ellipse cx="288" cy="378" rx="18" ry="11" fill="#174a2f" opacity="0.32" />
+                <ellipse cx="288" cy="373" rx="17" ry="10" fill="#4aa66b" stroke="#24663d" stroke-width="1.2" />
+                <ellipse cx="285" cy="370" rx="10" ry="5.5" fill="#77c992" opacity="0.7" />
+
+                <ellipse cx="332" cy="456" rx="18" ry="11" fill="#174a2f" opacity="0.32" />
+                <ellipse cx="332" cy="451" rx="17" ry="10" fill="#439c63" stroke="#24663d" stroke-width="1.2" />
+
+                <ellipse cx="468" cy="358" rx="17" ry="10" fill="#174a2f" opacity="0.32" />
+                <ellipse cx="468" cy="353" rx="16" ry="9.5" fill="#4ca86d" stroke="#24663d" stroke-width="1.2" />
+
+                <ellipse cx="468" cy="558" rx="20" ry="12" fill="#174a2f" opacity="0.32" />
+                <ellipse cx="468" cy="553" rx="19" ry="11" fill="#4aa66b" stroke="#24663d" stroke-width="1.2" />
+
+                <ellipse cx="674" cy="212" rx="18" ry="11" fill="#174a2f" opacity="0.32" />
+                <ellipse cx="674" cy="207" rx="17" ry="10" fill="#4ca86d" stroke="#24663d" stroke-width="1.2" />
+
+                <ellipse cx="755" cy="336" rx="19" ry="11" fill="#174a2f" opacity="0.32" />
+                <ellipse cx="755" cy="331" rx="18" ry="10.5" fill="#3f945e" stroke="#24663d" stroke-width="1.2" />
+
+                <ellipse cx="892" cy="376" rx="20" ry="12" fill="#174a2f" opacity="0.32" />
+                <ellipse cx="892" cy="371" rx="19" ry="11" fill="#4ca86d" stroke="#24663d" stroke-width="1.2" />
+              </g>
+
+              <!-- ENTRADA -->
+              <g id="iso-entrada">
+                <polygon points="154,344 218,308 256,330 192,366" fill="#16422b" opacity="0.28" />
+                <polygon points="154,336 192,358 192,382 154,360" fill="url(#wallArenaClara)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="192,358 256,322 256,346 192,382" fill="url(#wallArenaMedia)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="154,336 218,300 256,322 192,358" fill="url(#roofSalvia)" stroke="#29613f" stroke-width="1.4" />
+                <text x="205" y="331" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" transform="rotate(-30 205 331)">ENTRADA</text>
+              </g>
+
+              <!-- EDIFICIO A -->
+              <g id="iso-edificio-a">
+                <polygon points="274,202 378,142 434,174 330,234" fill="#16422b" opacity="0.3" />
+                <polygon points="274,190 330,222 330,260 274,228" fill="url(#wallArenaClara)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="330,222 434,162 434,200 330,260" fill="url(#wallArenaMedia)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="274,190 378,130 434,162 330,222" fill="url(#roofEsmeralda)" stroke="#125330" stroke-width="1.5" />
+                <g fill="#428799" opacity="0.85">
+                  <polygon points="346,224 358,217 358,225 346,232" />
+                  <polygon points="366,212 378,205 378,213 366,220" />
+                  <polygon points="386,201 398,194 398,202 386,209" />
+                  <polygon points="406,189 418,182 418,190 406,197" />
+                </g>
+                <text x="354" y="178" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="1" transform="rotate(-30 354 178)">EDIFICIO A</text>
+              </g>
+
+              <!-- EXPLANADA -->
+              <g id="iso-explanada">
+                <polygon points="376,294 452,250 502,279 426,323" fill="#16422b" opacity="0.25" />
+                <polygon points="376,284 426,313 426,321 376,292" fill="#d8d0bc" stroke="#8c836c" stroke-width="1.1" />
+                <polygon points="426,313 502,269 502,277 426,321" fill="#b7ad95" stroke="#8c836c" stroke-width="1.1" />
+                <polygon points="376,284 452,240 502,269 426,313" fill="url(#roofCieloSuave)" stroke="#285d6b" stroke-width="1.4" />
+                <text x="439" y="278" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800" letter-spacing="0.8" transform="rotate(-30 439 278)">EXPLANADA</text>
+              </g>
+
+              <!-- ENCUBADORA -->
+              <g id="iso-encubadora">
+                <polygon points="528,176 594,138 638,163 572,201" fill="#16422b" opacity="0.28" />
+                <polygon points="528,166 572,191 572,218 528,193" fill="url(#wallArenaClara)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="572,191 638,153 638,180 572,218" fill="url(#wallArenaMedia)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="528,166 594,128 638,153 572,191" fill="url(#roofSalvia)" stroke="#29613f" stroke-width="1.4" />
+                <text x="583" y="162" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800" transform="rotate(-30 583 162)">ENCUBADORA</text>
+              </g>
+
+              <!-- EDIFICIO B -->
+              <g id="iso-edificio-b">
+                <polygon points="534,296 654,226 722,266 602,336" fill="#16422b" opacity="0.32" />
+                <polygon points="534,280 602,320 602,368 534,328" fill="url(#wallArenaClara)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="602,320 722,250 722,298 602,368" fill="url(#wallArenaMedia)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="534,280 654,210 722,250 602,320" fill="url(#roofEsmeralda)" stroke="#125330" stroke-width="1.5" />
+                <g fill="#428799" opacity="0.85">
+                  <polygon points="618,322 632,314 632,323 618,331" />
+                  <polygon points="640,309 654,301 654,310 640,318" />
+                  <polygon points="662,296 676,288 676,297 662,305" />
+                  <polygon points="684,283 698,275 698,284 684,292" />
+                </g>
+                <text x="628" y="266" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800" letter-spacing="1" transform="rotate(-30 628 266)">EDIFICIO B</text>
+              </g>
+
+              <!-- CAFETERÍA -->
+              <g id="iso-cafeteria">
+                <polygon points="444,394 510,356 556,383 490,421" fill="#16422b" opacity="0.28" />
+                <polygon points="444,384 490,411 490,439 444,412" fill="url(#wallArenaClara)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="490,411 556,373 556,401 490,439" fill="url(#wallArenaMedia)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="444,384 510,346 556,373 490,411" fill="url(#roofCieloSuave)" stroke="#285d6b" stroke-width="1.4" />
+                <text x="500" y="380" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" transform="rotate(-30 500 380)">CAFETERÍA</text>
+              </g>
+
+              <!-- EDIFICIO F -->
+              <g id="iso-edificio-f">
+                <polygon points="242,402 326,354 374,382 290,430" fill="#16422b" opacity="0.3" />
+                <polygon points="242,390 290,418 290,456 242,428" fill="url(#wallArenaClara)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="290,418 374,370 374,408 290,456" fill="url(#wallArenaMedia)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="242,390 326,342 374,370 290,418" fill="url(#roofEsmeralda)" stroke="#125330" stroke-width="1.5" />
+                <text x="308" y="382" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="1" transform="rotate(-30 308 382)">EDIFICIO F</text>
+              </g>
+
+              <!-- EDIFICIO G -->
+              <g id="iso-edificio-g">
+                <polygon points="318,504 406,454 456,483 368,533" fill="#16422b" opacity="0.3" />
+                <polygon points="318,492 368,521 368,559 318,530" fill="url(#wallArenaClara)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="368,521 456,471 456,509 368,559" fill="url(#wallArenaMedia)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="318,492 406,442 456,471 368,521" fill="url(#roofEsmeralda)" stroke="#125330" stroke-width="1.5" />
+                <text x="387" y="482" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="1" transform="rotate(-30 387 482)">EDIFICIO G</text>
+              </g>
+
+              <!-- EDIFICIO E -->
+              <g id="iso-edificio-e">
+                <polygon points="624,386 700,342 746,369 670,413" fill="#16422b" opacity="0.3" />
+                <polygon points="624,374 670,401 670,439 624,412" fill="url(#wallArenaClara)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="670,401 746,357 746,395 670,439" fill="url(#wallArenaMedia)" stroke="#8c836c" stroke-width="1.2" />
+                <polygon points="624,374 700,330 746,357 670,401" fill="url(#roofEsmeralda)" stroke="#125330" stroke-width="1.5" />
+                <text x="685" y="368" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="1" transform="rotate(-30 685 368)">EDIFICIO E</text>
+              </g>
+
+              <!-- CANCHA DEPORTIVA MULTIUSOS -->
+              <g id="iso-cancha-deportiva">
+                <polygon points="738,426 840,368 912,410 810,468" fill="#16422b" opacity="0.28" />
+                <polygon points="738,420 840,362 912,404 810,462" fill="url(#canchaMultiusosTierra)" stroke="#f6f2e7" stroke-width="2" />
+                <polygon points="758,419 838,373 892,405 812,451" fill="none" stroke="#f6f2e7" stroke-width="1.6" />
+                <line x1="798" y1="396" x2="852" y2="428" stroke="#f6f2e7" stroke-width="1.5" />
+                <ellipse cx="825" cy="412" rx="15" ry="9" fill="none" stroke="#f6f2e7" stroke-width="1.5" />
+                <text x="825" y="415.5" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800" letter-spacing="0.8" transform="rotate(-30 825 415.5)">CANCHA</text>
+              </g>
+
+              <!-- CANCHA DE FÚTBOL CON PISTA EN ÓVALO ISOMÉTRICO -->
+              <g id="iso-futbol-pista">
+                <ellipse cx="776" cy="566" rx="146" ry="82" fill="#123824" opacity="0.35" transform="rotate(-24 776 566)" />
+                <ellipse cx="776" cy="558" rx="144" ry="80" fill="url(#pistaTierraCalida)" stroke="#e9e2d0" stroke-width="2.5" transform="rotate(-24 776 558)" />
+                <ellipse cx="776" cy="558" rx="127" ry="69" fill="none" stroke="#f7f3e8" stroke-width="1.4" stroke-dasharray="6 4" opacity="0.8" transform="rotate(-24 776 558)" />
+
+                <polygon points="682,568 824,486 872,548 730,630" fill="url(#futbolCesped)" stroke="#f5f8f5" stroke-width="2.2" />
+
+                <g fill="#ffffff" opacity="0.08">
+                  <polygon points="682,568 706,554 754,616 730,630" />
+                  <polygon points="730,540 754,526 802,588 778,602" />
+                  <polygon points="778,512 802,498 850,560 826,574" />
+                </g>
+
+                <line x1="753" y1="527" x2="801" y2="589" stroke="#f5f8f5" stroke-width="1.8" />
+                <ellipse cx="776" cy="558" rx="22" ry="13" fill="none" stroke="#f5f8f5" stroke-width="1.8" transform="rotate(-24 776 558)" />
+                <polygon points="694,561 720,546 739,572 713,587" fill="none" stroke="#f5f8f5" stroke-width="1.4" />
+                <polygon points="814,492 840,477 859,503 833,518" fill="none" stroke="#f5f8f5" stroke-width="1.4" />
+
+                <text x="776" y="562" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="1.2" transform="rotate(-24 776 562)">FÚTBOL</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderEvents() {
+      return `
+        <section class="grid grid-3">
+          ${state.events.map(ev => `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="badge b-info">${ev.date}</span>
+                <span class="badge ${ev.joined ? "b-ok" : "b-warn"}">${ev.joined ? "Inscrito" : `${ev.spots} lugares`}</span>
+              </div>
+              <div class="card-title">${ev.title}</div>
+              <div class="card-sub">📍 ${ev.place}</div>
+              <button class="btn ${ev.joined ? "btn-secondary" : "btn-primary"}" style="width:100%;" onclick="toggleEvent('${ev.id}')">
+                ${ev.joined ? "Cancelar inscripción" : "Inscribirme (+40 pts)"}
+              </button>
+            </div>
+          `).join("")}
+        </section>
+      `;
+    }
+
+    function renderMonitor() {
+      return `
+        <section class="grid grid-4" style="margin-bottom:18px;">
+          <div class="card"><div class="kpi-label">Calidad del aire</div><div class="kpi-val">34 AQI</div><div class="kpi-delta">Bueno</div></div>
+          <div class="card"><div class="kpi-label">Generación solar</div><div class="kpi-val">18.4 kW</div><div class="kpi-delta">Paneles activos</div></div>
+          <div class="card"><div class="kpi-label">Reciclaje acumulado</div><div class="kpi-val">${state.recyclingKg.toFixed(1)} kg</div><div class="kpi-delta">PET, cartón y aluminio</div></div>
+          <div class="card"><div class="kpi-label">Agua ahorrada</div><div class="kpi-val">${state.waterSavedL} L</div><div class="kpi-delta">Meta mensual: 1,500 L</div></div>
+        </section>
+        <section class="card">
+          <div class="card-title">Simulador de lectura de sensores</div>
+          <div class="card-sub">Actualiza métricas ambientales y registra un corte de monitoreo</div>
+          <div class="row-actions">
+            <button class="btn btn-primary" onclick="simulateSensorReading()">Simular nueva lectura (+15 pts)</button>
+            <button class="btn btn-secondary" onclick="navigate('map')">Ver en mapa</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderCommunity() {
+      return `
+        <section class="card">
+          <div class="card-title">Chat comunitario ECO-ITSH</div>
+          <div class="card-sub">Comparte iniciativas, dudas o coordinación de brigadas (exclusivo comunidad ITSH)</div>
+          <div class="chat-box" id="chatBox" style="margin-bottom:14px;">
+            ${state.messages.map(m => `
+              <div class="msg ${m.mine ? "mine" : ""}">
+                <div class="msg-head">
+                  <strong>${m.author}</strong>
+                  <span>${m.email ? `${m.email} · ` : ""}${m.time}</span>
+                </div>
+                <div style="font-size:13.5px;">${m.text}</div>
+              </div>
+            `).join("")}
+          </div>
+          <form id="chatForm" style="display:flex;gap:10px;">
+            <input id="chatInput" placeholder="${state.user ? `Escribir como ${state.user.name} (${state.user.email})...` : "Inicia sesión con tu correo institucional ITSH para comentar..."}" required />
+            <button class="btn btn-primary" type="submit">Enviar</button>
+          </form>
+        </section>
+      `;
+    }
+
+    function renderChallenges() {
+      return `
+        <section class="grid grid-3">
+          ${state.challenges.map(c => `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="badge b-info">+${c.reward} pts</span>
+                <span class="badge ${c.done ? "b-ok" : "b-warn"}">${c.done ? "Completado" : `${c.progress}%`}</span>
+              </div>
+              <div class="card-title">${c.title}</div>
+              <div class="card-sub">${c.desc}</div>
+              <div class="progress" style="margin-bottom:12px;"><span style="width:${c.progress}%"></span></div>
+              <button class="btn ${c.done ? "btn-secondary" : "btn-primary"}" style="width:100%;" onclick="advanceChallenge('${c.id}')">
+                ${c.done ? "Recompensa reclamada" : "Avanzar reto (+20%)"}
+              </button>
+            </div>
+          `).join("")}
+        </section>
+      `;
+    }
+
+    function renderProfile() {
+      const u = state.user;
+      const showControl = u ? isStudentRole(u.role) : true;
+      return `
+        <section class="grid grid-2">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <div class="card-title" style="margin:0;">Cuenta institucional ITSH</div>
+              ${u ? `<span class="badge b-ok">✓ Verificada (${u.domain})</span>` : `<span class="badge b-warn">Sin sesión</span>`}
+            </div>
+            <div class="card-sub">
+              Solo correos oficiales <code>@huetamo.tecnm.mx</code>, <code>@itsh.edu.mx</code> o <code>@itshuetamo.edu.mx</code>.
+            </div>
+
+            ${!u ? `
+              <div class="error-banner" style="background:var(--warn-soft);color:var(--warn);border-color:color-mix(in srgb, var(--warn) 35%, transparent);">
+                Aún no has iniciado sesión con tu correo institucional del ITSH. Regístrate o entra para guardar tu perfil, publicar reportes y participar en el chat.
+              </div>
+              <div class="row-actions" style="margin-bottom:14px;">
+                <button class="btn btn-primary" type="button" onclick="openAuthModal('login')">Iniciar sesión ITSH</button>
+                <button class="btn btn-secondary" type="button" onclick="openAuthModal('register')">Crear cuenta institucional</button>
+              </div>
+            ` : ""}
+
+            <form id="profileForm">
+              <div class="field">
+                <label for="profName">Nombre completo</label>
+                <input id="profName" value="${u ? u.name : ""}" placeholder="Tu nombre completo" required />
+              </div>
+              <div class="field">
+                <label for="profEmail">Correo institucional ITSH</label>
+                <input id="profEmail" type="email" value="${u ? u.email : ""}" placeholder="usuario@huetamo.tecnm.mx" required />
+              </div>
+              <div class="grid grid-2" style="gap:10px;">
+                <div class="field">
+                  <label for="profRole">Rol en el campus</label>
+                  <select id="profRole">
+                    <option value="Alumno" ${(u && isStudentRole(u.role)) ? "selected" : ""}>Alumno</option>
+                    <option value="Docente" ${(u && u.role === "Docente") ? "selected" : ""}>Docente</option>
+                    <option value="Personal administrativo" ${(u && u.role === "Personal administrativo") ? "selected" : ""}>Personal administrativo</option>
+                  </select>
+                </div>
+                <div class="field" id="profControlField" style="display:${showControl ? "block" : "none"};">
+                  <label for="profControl">Número de control</label>
+                  <input id="profControl" value="${(u && showControl) ? (u.controlNumber || "") : ""}" placeholder="Ej. 22010112" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="profCareer">Carrera o Adscripción</label>
+                <select id="profCareer">
+                  ${["Ing. en Sistemas Computacionales", "Ing. en Gestión Empresarial", "Ing. Industrial", "Ing. en Innovación Agrícola Sustentable", "Contador Público", "Subdirección / Área Administrativa"].map(opt => `
+                    <option value="${opt}" ${(u && u.career === opt) ? "selected" : ""}>${opt}</option>
+                  `).join("")}
+                </select>
+              </div>
+              <div class="row-actions">
+                <button class="btn btn-primary" type="submit">${u ? "Guardar perfil" : "Vincular correo ITSH"}</button>
+                ${u ? `<button class="btn btn-danger" type="button" id="logoutProfileBtn">Cerrar sesión</button>` : ""}
+                <button class="btn btn-secondary" type="button" onclick="openAuthModal('login')">Cambiar cuenta</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Resumen de impacto</div>
+            <div class="card-sub">Tus métricas guardadas en este navegador</div>
+            <div class="list-item"><span>Usuario activo</span><strong>${u ? `${u.name} (${u.role})` : "Invitado"}</strong></div>
+            <div class="list-item"><span>Correo institucional</span><strong>${u ? u.email : "No vinculado"}</strong></div>
+            ${(u && isStudentRole(u.role)) ? `<div class="list-item"><span>Número de control</span><strong>${u.controlNumber || "No especificado"}</strong></div>` : ""}
+            <div class="list-item"><span>Puntos verdes</span><strong>${state.points} pts</strong></div>
+            <div class="list-item"><span>CO₂ evitado</span><strong>${state.co2SavedKg.toFixed(1)} kg</strong></div>
+            <div class="list-item"><span>Agua cuidada</span><strong>${state.waterSavedL} L</strong></div>
+            <div style="margin-top:14px;">
+              <button class="btn btn-danger btn-sm" onclick="resetDemoData()">Restablecer datos de prueba</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderView() {
+      const el = document.getElementById("appContent");
+      switch (state.route) {
+        case "report": el.innerHTML = renderReport(); break;
+        case "map": el.innerHTML = renderMap(); break;
+        case "events": el.innerHTML = renderEvents(); break;
+        case "monitor": el.innerHTML = renderMonitor(); break;
+        case "community": el.innerHTML = renderCommunity(); break;
+        case "challenges": el.innerHTML = renderChallenges(); break;
+        case "profile": el.innerHTML = renderProfile(); break;
+        default: el.innerHTML = renderHome(); break;
+      }
+      bindDynamicForms();
+    }
+
+    function bindDynamicForms() {
+      const inlineAuth = document.getElementById("inlineOpenAuthBtn");
+      if (inlineAuth) {
+        inlineAuth.addEventListener("click", () => openAuthModal("login"));
+      }
+
+      const needAuthBtn = document.getElementById("reportNeedAuthBtn");
+      if (needAuthBtn) {
+        needAuthBtn.addEventListener("click", () => openAuthModal("login"));
+      }
+
+      const repForm = document.getElementById("reportForm");
+      if (repForm) {
+        repForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!ensureAuthenticated("registrar un reporte")) return;
+
+          const title = document.getElementById("repTitle").value.trim();
+          const zone = normalizeZoneName(document.getElementById("repZone").value);
+          const category = document.getElementById("repCat").value;
+          const author = state.user.name;
+          if (!title) return;
+
+          state.reports.unshift({
+            id: `REP-${Math.floor(200 + Math.random() * 799)}`,
+            title, zone, category,
+            status: "Pendiente",
+            date: "Ahora",
+            author,
+            email: state.user.email,
+            votes: 1
+          });
+          state.points += 25;
+          saveState();
+          renderAll();
+          addNotification(`Reporte "${title}" (${zone}) registrado por ${author} (+25 pts).`);
+          toast("Reporte guardado (+25 pts)");
+        });
+      }
+
+      const chatForm = document.getElementById("chatForm");
+      if (chatForm) {
+        chatForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!ensureAuthenticated("enviar mensajes en la comunidad")) return;
+
+          const input = document.getElementById("chatInput");
+          const text = input.value.trim();
+          if (!text) return;
+          const now = new Date().toTimeString().slice(0, 5);
+          state.messages.push({
+            id: Date.now(),
+            author: `${state.user.name} (${state.user.role})`,
+            email: state.user.email,
+            time: now,
+            text,
+            mine: true
+          });
+          state.points += 5;
+          saveState();
+          renderAll();
+          const box = document.getElementById("chatBox");
+          if (box) box.scrollTop = box.scrollHeight;
+          toast("Mensaje enviado (+5 pts)");
+        });
+      }
+
+      const profForm = document.getElementById("profileForm");
+      if (profForm) {
+        const profRoleSelect = document.getElementById("profRole");
+        const profControlField = document.getElementById("profControlField");
+        const profControlInput = document.getElementById("profControl");
+
+        const syncProfileControl = () => {
+          if (!profRoleSelect || !profControlField || !profControlInput) return;
+          const isAlumno = isStudentRole(profRoleSelect.value);
+          profControlField.style.display = isAlumno ? "block" : "none";
+          if (!isAlumno) profControlInput.value = "";
+        };
+
+        if (profRoleSelect) {
+          profRoleSelect.addEventListener("change", syncProfileControl);
+        }
+
+        profForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = document.getElementById("profName").value.trim();
+          const email = document.getElementById("profEmail").value.trim();
+          const role = document.getElementById("profRole").value;
+          const controlInput = document.getElementById("profControl");
+          const controlNumber = controlInput ? controlInput.value.trim() : "";
+          const career = document.getElementById("profCareer").value;
+
+          const check = validateInstitutionalEmail(email);
+          if (!check.valid) {
+            toast("Solo se permiten correos institucionales del ITSH.");
+            openAuthModal("login", check.error);
+            document.getElementById("loginEmailInput").value = email;
+            document.getElementById("loginNameInput").value = name;
+            return;
+          }
+
+          completeInstitutionalAuth({
+            name: name || deriveNameFromEmail(check.email),
+            email: check.email,
+            role,
+            controlNumber,
+            career,
+            isRegister: !state.user
+          });
+        });
+      }
+
+      const logoutProfileBtn = document.getElementById("logoutProfileBtn");
+      if (logoutProfileBtn) {
+        logoutProfileBtn.addEventListener("click", logoutInstitutionalUser);
+      }
+    }
+
+    function navigate(route) {
+      state.route = route;
+      saveState();
+      renderAll();
+    }
+
+    function voteReport(id) {
+      if (!ensureAuthenticated("votar en reportes")) return;
+      const r = state.reports.find(x => x.id === id);
+      if (!r) return;
+      r.votes += 1;
+      state.points += 2;
+      saveState();
+      renderAll();
+      toast("Voto registrado (+2 pts)");
+    }
+
+    function cycleReportStatus(id) {
+      if (!ensureAuthenticated("actualizar el estado de un reporte")) return;
+      const order = ["Pendiente", "En proceso", "Resuelto"];
+      const r = state.reports.find(x => x.id === id);
+      if (!r) return;
+      r.status = order[(order.indexOf(r.status) + 1) % order.length];
+      if (r.status === "Resuelto") state.waterSavedL += 120;
+      saveState();
+      renderAll();
+      toast(`Estado: ${r.status}`);
+    }
+
+    function toggleEvent(id) {
+      if (!ensureAuthenticated("inscribirte a campañas")) return;
+      const ev = state.events.find(x => x.id === id);
+      if (!ev) return;
+      ev.joined = !ev.joined;
+      if (ev.joined) {
+        ev.spots = Math.max(0, ev.spots - 1);
+        state.points += 40;
+        addNotification(`Te inscribiste a "${ev.title}" (+40 pts).`);
+        toast("Inscripción confirmada (+40 pts)");
+      } else {
+        ev.spots += 1;
+        toast("Inscripción cancelada");
+      }
+      saveState();
+      renderAll();
+    }
+
+    function simulateSensorReading() {
+      if (!ensureAuthenticated("registrar lecturas de monitoreo")) return;
+      state.co2SavedKg = +(state.co2SavedKg + 1.4).toFixed(1);
+      state.recyclingKg = +(state.recyclingKg + 2.1).toFixed(1);
+      state.points += 15;
+      saveState();
+      renderAll();
+      addNotification("Nueva lectura ambiental registrada (+15 pts).");
+      toast("Lectura actualizada (+15 pts)");
+    }
+
+    function advanceChallenge(id) {
+      if (!ensureAuthenticated("avanzar en retos")) return;
+      const c = state.challenges.find(x => x.id === id);
+      if (!c || c.done) return;
+      c.progress = Math.min(100, c.progress + 20);
+      if (c.progress >= 100) {
+        c.done = true;
+        state.points += c.reward;
+        addNotification(`¡Reto completado: "${c.title}" (+${c.reward} pts)!`);
+        toast(`Reto completado (+${c.reward} pts)`);
+      } else {
+        saveState();
+        renderView();
+        toast(`Progreso actualizado: ${c.progress}%`);
+        return;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(defaultState);
+      state.authRequiredPrompted = true;
+      saveState();
+      renderAll();
+      toast("Datos restablecidos");
+    }
+
+    function renderAll() {
+      document.body.classList.toggle("dark", state.theme === "dark");
+      renderNav();
+      renderTopbar();
+      renderNotifs();
+      renderView();
+    }
+
+    // Listeners globales
+    document.getElementById("menuToggle").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("open");
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      renderTopbar();
+      document.body.classList.toggle("dark", state.theme === "dark");
+    });
+
+    const drawer = document.getElementById("notifDrawer");
+    document.getElementById("notifBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      drawer.classList.toggle("open");
+    });
+    document.getElementById("clearNotifBtn").addEventListener("click", () => {
+      state.notifications.forEach(n => n.read = true);
+      saveState();
+      renderNotifs();
+    });
+    document.addEventListener("click", (e) => {
+      if (!drawer.contains(e.target) && e.target.id !== "notifBtn") {
+        drawer.classList.remove("open");
+      }
+    });
+
+    document.getElementById("topAccountBtn").addEventListener("click", () => {
+      if (state.user) {
+        navigate("profile");
+      } else {
+        openAuthModal("login");
+      }
+    });
+    document.getElementById("sideAuthBtn").addEventListener("click", () => {
+      if (state.user) {
+        navigate("profile");
+      } else {
+        openAuthModal("login");
+      }
+    });
+    document.getElementById("tabLogin").addEventListener("click", () => setAuthTab("login"));
+    document.getElementById("tabRegister").addEventListener("click", () => {
+      setAuthTab("register");
+      syncRegisterControlField();
+    });
+    document.getElementById("regRoleSelect").addEventListener("change", () => {
+      syncRegisterControlField();
+      document.getElementById("authErrorBox").style.display = "none";
+    });
+    document.getElementById("closeAuthModalBtn").addEventListener("click", closeAuthModal);
+    document.getElementById("exploreGuestBtn").addEventListener("click", () => {
+      state.authRequiredPrompted = true;
+      saveState();
+      closeAuthModal();
+      toast("Explorando en modo vista previa. Inicia sesión con tu correo ITSH para participar.");
+    });
+
+    document.getElementById("loginAuthForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      completeInstitutionalAuth({
+        email: document.getElementById("loginEmailInput").value,
+        name: document.getElementById("loginNameInput").value,
+        role: document.getElementById("loginRoleSelect").value,
+        isRegister: false
+      });
+    });
+
+    document.getElementById("registerAuthForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const role = document.getElementById("regRoleSelect").value;
+      const controlInput = document.getElementById("regControlInput");
+      completeInstitutionalAuth({
+        name: document.getElementById("regNameInput").value,
+        email: document.getElementById("regEmailInput").value,
+        role,
+        controlNumber: isStudentRole(role) && controlInput ? controlInput.value : "",
+        career: document.getElementById("regCareerSelect").value,
+        isRegister: true
+      });
+    });
+
+    document.getElementById("fillDemoStudentBtn").addEventListener("click", () => {
+      document.getElementById("regNameInput").value = "Andrea López Salgado";
+      document.getElementById("regEmailInput").value = "alopez@huetamo.tecnm.mx";
+      document.getElementById("regRoleSelect").value = "Alumno";
+      syncRegisterControlField();
+      document.getElementById("regControlInput").value = "22010089";
+      document.getElementById("regCareerSelect").value = "Ing. en Sistemas Computacionales";
+      document.getElementById("authErrorBox").style.display = "none";
+    });
+
+    document.getElementById("authModal").addEventListener("click", (e) => {
+      if (e.target.id === "authModal") closeAuthModal();
+    });
+
+    syncRegisterControlField();
+    renderAll();
+
+    if (!state.user && !state.authRequiredPrompted) {
+      setTimeout(() => {
+        openAuthModal("login");
+      }, 220);
+    }
+  </script>
+</body>
+</html>
